@@ -1,0 +1,113 @@
+<div class="topics-container">
+  <mat-toolbar class="page-header">
+    <h1>Topics Management</h1>
+    <button mat-raised-button color="primary" (click)="showAddForm()">
+      <mat-icon>add</mat-icon>
+      Add Topic
+    </button>
+  </mat-toolbar>
+
+  <!-- Topic Form -->
+  @if (isFormVisible()) {
+    <mat-card class="topic-form-card">
+      <mat-card-header>
+        <mat-card-title>{{ editingTopic() ? 'Edit Topic' : 'Add New Topic' }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="topicForm" (ngSubmit)="saveTopic()" class="topic-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Topic Name</mat-label>
+              <input matInput formControlName="name" placeholder="Enter topic name" />
+              @if (topicForm.get('name')?.hasError('required') && topicForm.get('name')?.touched) {
+                <mat-error>Name is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description</mat-label>
+              <textarea matInput formControlName="description" placeholder="Enter description" rows="3"></textarea>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-slide-toggle formControlName="isActive" color="primary">
+              Active
+            </mat-slide-toggle>
+          </div>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+            <button mat-raised-button color="primary" type="submit">
+              {{ editingTopic() ? 'Update' : 'Save' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Filter -->
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Search topics</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Filter by name..." />
+  </mat-form-field>
+
+  <!-- Topics Table -->
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" matSort class="topics-table">
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let topic">
+          <strong>{{ topic.name }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Description Column -->
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <td mat-cell *matCellDef="let topic">{{ topic.description }}</td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Active</th>
+        <td mat-cell *matCellDef="let topic">
+          <mat-slide-toggle
+            [checked]="topic.isActive"
+            (change)="toggleTopicStatus(topic)"
+            color="primary"
+          />
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let topic">
+          <button mat-icon-button matTooltip="Edit" (click)="showEditForm(topic)">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+          No topics found
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [pageSizeOptions]="[10, 25, 50]"
+      showFirstLastButtons
+    />
+  </div>
+</div>

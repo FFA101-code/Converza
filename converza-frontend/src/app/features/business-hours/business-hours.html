@@ -1,0 +1,122 @@
+<div class="business-hours-container">
+  <mat-toolbar class="page-header">
+    <h1>Business Hours</h1>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="save()"
+      [disabled]="isSaving()"
+    >
+      <mat-icon>save</mat-icon>
+      Save Changes
+    </button>
+  </mat-toolbar>
+
+  <form [formGroup]="businessHoursForm">
+    <!-- Timezone -->
+    <mat-card class="settings-card">
+      <mat-card-header>
+        <mat-card-title>Timezone</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="timezone-field">
+          <mat-label>Timezone</mat-label>
+          <mat-select formControlName="timezone">
+            @for (tz of timezones; track tz) {
+              <mat-option [value]="tz">{{ tz }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Schedule -->
+    <mat-card class="settings-card">
+      <mat-card-header>
+        <mat-card-title>Weekly Schedule</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="schedule-list" formArrayName="schedule">
+          @for (dayControl of scheduleControls.controls; track $index; let i = $index) {
+            <div class="day-row" [formGroupName]="i">
+              <div class="day-toggle">
+                <mat-slide-toggle formControlName="isEnabled" color="primary">
+                  <span class="day-name">{{ getDayGroup(i).get('day')?.value }}</span>
+                </mat-slide-toggle>
+              </div>
+
+              @if (getDayGroup(i).get('isEnabled')?.value) {
+                <div class="time-range">
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Open</mat-label>
+                    <mat-select formControlName="openTime">
+                      @for (time of timeOptions; track time) {
+                        <mat-option [value]="time">{{ time }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+
+                  <span class="time-separator">to</span>
+
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Close</mat-label>
+                    <mat-select formControlName="closeTime">
+                      @for (time of timeOptions; track time) {
+                        <mat-option [value]="time">{{ time }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+
+                  <button
+                    mat-icon-button
+                    matTooltip="Copy to all days"
+                    (click)="copyToAllDays(i)"
+                    type="button"
+                  >
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+              } @else {
+                <span class="closed-label">Closed</span>
+              }
+            </div>
+
+            @if ($index < scheduleControls.controls.length - 1) {
+              <mat-divider />
+            }
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Messages -->
+    <mat-card class="settings-card">
+      <mat-card-header>
+        <mat-card-title>Messages</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Online Message</mat-label>
+          <textarea
+            matInput
+            formControlName="onlineMessage"
+            placeholder="Message shown when business is open"
+            rows="3"
+          ></textarea>
+          <mat-hint>Displayed to customers during business hours</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Offline Message</mat-label>
+          <textarea
+            matInput
+            formControlName="offlineMessage"
+            placeholder="Message shown when business is closed"
+            rows="3"
+          ></textarea>
+          <mat-hint>Displayed to customers outside business hours</mat-hint>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+  </form>
+</div>

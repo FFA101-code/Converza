@@ -1,0 +1,46 @@
+<div class="page-container">
+  <h2>Customer Satisfaction (CSAT)</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    @if (summary(); as s) {
+      <div class="stat-cards">
+        <mat-card class="stat-card highlight">
+          <mat-icon>star</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.averageRating | number:'1.1-1' }}</span>
+            <span class="stat-label">Average Rating</span>
+          </div>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-icon>poll</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.totalResponses }}</span>
+            <span class="stat-label">Total Responses</span>
+          </div>
+        </mat-card>
+      </div>
+
+      <mat-card class="distribution-card">
+        <h3>Rating Distribution</h3>
+        <div class="distribution">
+          @for (star of stars; track star) {
+            <div class="rating-row">
+              <span class="star-label">{{ star }} <mat-icon class="star-icon">star</mat-icon></span>
+              <div class="bar-container">
+                <div class="bar-fill" [style.width.%]="getRatingPercent(star)" [class]="'bar-' + star"></div>
+              </div>
+              <span class="count">{{ getRatingCount(star) }}</span>
+            </div>
+          }
+        </div>
+        @if (!s.totalResponses) {
+          <p class="empty">No CSAT responses yet. Ratings will appear here when customers submit feedback.</p>
+        }
+      </mat-card>
+    } @else {
+      <p class="empty">CSAT data not available.</p>
+    }
+  }
+</div>

@@ -1,0 +1,138 @@
+<div class="chat-window-container">
+  <!-- Customer Info Header -->
+  <mat-toolbar class="customer-header">
+    <div class="customer-info">
+      <div class="customer-avatar">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="customer-details">
+        <span class="customer-name">{{ customerName() }}</span>
+        <span class="channel-label">{{ getChannelLabel(channel()) }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-icon-button matTooltip="Customer Info">
+        <mat-icon>info_outline</mat-icon>
+      </button>
+      <button mat-icon-button matTooltip="More Options">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+    </div>
+  </mat-toolbar>
+
+  @if (isUploading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <!-- Messages Area -->
+  <div class="messages-area" #messagesContainer>
+    @for (message of messages(); track message.uid) {
+      @if (message.senderType === 'system') {
+        <!-- System Message -->
+        <div class="system-message">
+          <span class="system-text">{{ message.content }}</span>
+          <span class="system-time">
+            {{ message.timestamp | date: 'shortTime' }}
+          </span>
+        </div>
+      } @else {
+        <!-- Chat Bubble -->
+        <div
+          class="message-bubble-wrapper"
+          [class.sent]="message.senderType === 'agent'"
+          [class.received]="message.senderType === 'customer'"
+        >
+          <div class="message-bubble">
+            <div class="message-sender">{{ message.senderName }}</div>
+            <div class="message-content">{{ message.content }}</div>
+
+            <!-- Attachments -->
+            @if (message.attachments && message.attachments.length > 0) {
+              <div class="message-attachments">
+                @for (attachment of message.attachments; track attachment.uid) {
+                  @if (isImageAttachment(attachment)) {
+                    <div class="attachment-image">
+                      <img [src]="attachment.fileUrl" [alt]="attachment.fileName" />
+                    </div>
+                  } @else {
+                    <a class="attachment-file" [href]="attachment.fileUrl" target="_blank">
+                      <mat-icon>attach_file</mat-icon>
+                      <div class="file-info">
+                        <span class="file-name">{{ attachment.fileName }}</span>
+                        <span class="file-size">{{ formatFileSize(attachment.fileSize) }}</span>
+                      </div>
+                      <mat-icon class="download-icon">download</mat-icon>
+                    </a>
+                  }
+                }
+              </div>
+            }
+
+            <div class="message-footer">
+              <span class="message-time">{{ message.timestamp | date: 'shortTime' }}</span>
+              @if (message.senderType === 'agent') {
+                <mat-icon class="read-receipt" [class.read]="message.isRead">
+                  {{ message.isRead ? 'done_all' : 'done' }}
+                </mat-icon>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    } @empty {
+      <div class="empty-messages">
+        <mat-icon>forum</mat-icon>
+        <p>No messages yet</p>
+      </div>
+    }
+
+    <!-- Typing Indicator -->
+    @if (isTyping()) {
+      <div class="message-bubble-wrapper received">
+        <div class="message-bubble typing-indicator">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Message Input Area -->
+  <div class="message-input-area">
+    <input
+      type="file"
+      #fileInput
+      style="display: none"
+      (change)="onFileSelected($event)"
+    />
+    <button
+      mat-icon-button
+      class="attach-btn"
+      matTooltip="Attach file"
+      (click)="triggerFileUpload()"
+    >
+      <mat-icon>attach_file</mat-icon>
+    </button>
+
+    <mat-form-field appearance="outline" class="message-field">
+      <input
+        matInput
+        placeholder="Type a message..."
+        [(ngModel)]="messageInput"
+        (keydown)="onKeyDown($event)"
+      />
+    </mat-form-field>
+
+    <button
+      mat-fab
+      color="primary"
+      class="send-btn"
+      [disabled]="!messageInput()"
+      (click)="sendMessage()"
+      matTooltip="Send message"
+    >
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+</div>

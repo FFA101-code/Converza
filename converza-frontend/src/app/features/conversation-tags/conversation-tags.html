@@ -1,0 +1,54 @@
+<div class="page-container">
+  <h2>Conversation Tags</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <div class="toolbar">
+      <button mat-raised-button color="primary" (click)="openForm()"><mat-icon>add</mat-icon> Add Tag</button>
+    </div>
+
+    @if (showForm()) {
+      <mat-card class="form-card">
+        <h3>{{ editingId() ? 'Edit' : 'New' }} Tag</h3>
+        <form [formGroup]="form" (ngSubmit)="save()" class="form-column">
+          <mat-form-field>
+            <mat-label>Tag Name</mat-label>
+            <input matInput formControlName="name">
+          </mat-form-field>
+          <div class="color-picker">
+            <label>Color</label>
+            <div class="color-options">
+              @for (c of presetColors; track c) {
+                <button type="button" class="color-swatch" [style.background]="c"
+                  [class.selected]="form.get('color')?.value === c"
+                  (click)="selectColor(c)"></button>
+              }
+            </div>
+          </div>
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">Save</button>
+            <button mat-button type="button" (click)="showForm.set(false)">Cancel</button>
+          </div>
+        </form>
+      </mat-card>
+    }
+
+    <div class="tags-grid">
+      @for (tag of tags(); track tag.id) {
+        <mat-card class="tag-card">
+          <div class="tag-color" [style.background]="tag.color"></div>
+          <div class="tag-info">
+            <span class="tag-name">{{ tag.name }}</span>
+            <span class="tag-hex">{{ tag.color }}</span>
+          </div>
+          <div class="tag-actions">
+            <button mat-icon-button (click)="openForm(tag)"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button color="warn" (click)="deleteTag(tag.id)"><mat-icon>delete</mat-icon></button>
+          </div>
+        </mat-card>
+      }
+    </div>
+    @if (!tags().length) { <p class="empty">No tags yet. Create tags to categorize conversations.</p> }
+  }
+</div>

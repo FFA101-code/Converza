@@ -1,0 +1,127 @@
+<div class="roles-container">
+  <mat-toolbar class="page-header">
+    <h1>Roles Management</h1>
+    <button mat-raised-button color="primary" (click)="showAddForm()">
+      <mat-icon>admin_panel_settings</mat-icon>
+      Add Role
+    </button>
+  </mat-toolbar>
+
+  <!-- Role Form -->
+  @if (isFormVisible()) {
+    <mat-card class="role-form-card">
+      <mat-card-header>
+        <mat-card-title>{{ editingRole() ? 'Edit Role' : 'Add New Role' }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="roleForm" (ngSubmit)="saveRole()" class="role-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Role Name</mat-label>
+              <input matInput formControlName="name" placeholder="Enter role name" />
+              @if (roleForm.get('name')?.hasError('required') && roleForm.get('name')?.touched) {
+                <mat-error>Name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Description</mat-label>
+              <input matInput formControlName="description" placeholder="Enter description" />
+            </mat-form-field>
+          </div>
+
+          <!-- Permissions Section -->
+          <div class="permissions-section">
+            <h3>Permissions</h3>
+            @for (category of permissionCategories; track category) {
+              <div class="permission-category">
+                <div class="category-header">
+                  <mat-checkbox
+                    [checked]="isCategoryFullyEnabled(category)"
+                    [indeterminate]="isCategoryPartiallyEnabled(category)"
+                    (change)="toggleCategoryPermissions(category, $event.checked)"
+                  >
+                    <strong>{{ category }}</strong>
+                  </mat-checkbox>
+                </div>
+                <div class="permission-items">
+                  @for (permission of getPermissionsByCategory(category); track permission.actionId) {
+                    <mat-checkbox
+                      [checked]="permission.enabled"
+                      (change)="togglePermission(permission.actionId)"
+                    >
+                      {{ permission.label }}
+                    </mat-checkbox>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+            <button mat-raised-button color="primary" type="submit">
+              {{ editingRole() ? 'Update' : 'Save' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Roles Table -->
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" matSort class="roles-table">
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let role">
+          <strong>{{ role.name }}</strong>
+        </td>
+      </ng-container>
+
+      <!-- Description Column -->
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+        <td mat-cell *matCellDef="let role">{{ role.description }}</td>
+      </ng-container>
+
+      <!-- Permissions Count Column -->
+      <ng-container matColumnDef="permissionsCount">
+        <th mat-header-cell *matHeaderCellDef>Permissions</th>
+        <td mat-cell *matCellDef="let role">
+          <span class="permissions-count">
+            {{ getEnabledPermissionsCount(role) }} / {{ role.permissions.length }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let role">
+          <button mat-icon-button matTooltip="Edit" (click)="showEditForm(role)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Delete" color="warn" (click)="deleteRole(role)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+          No roles found
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [pageSizeOptions]="[10, 25, 50]"
+      showFirstLastButtons
+    />
+  </div>
+</div>

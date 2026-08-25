@@ -1,0 +1,8 @@
+.page-container { padding: 24px; }
+h2 { margin: 0 0 24px; font-weight: 500; }
+.loading { display: flex; justify-content: center; padding: 60px; }
+.filter-bar { display: flex; align-items: center; gap: 16px; padding: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-bar mat-form-field { width: 200px; }
+.full-width { width: 100%; }
+.details-cell { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { text-align: center; color: #999; padding: 40px; }

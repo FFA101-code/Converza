@@ -1,0 +1,219 @@
+// ============================================================
+// Business Hours - Premium Modern SaaS Design
+// ============================================================
+
+:host {
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-light: #EEF2FF;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border: #E2E8F0;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  display: block;
+}
+
+.business-hours-container {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    margin: 0;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.3px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: var(--radius-md) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    transition: all 0.2s ease;
+    padding: 6px 20px;
+
+    &:hover {
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4) !important;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.settings-card {
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-md) !important;
+  background: #fff !important;
+
+  mat-card-content {
+    padding-top: 16px;
+  }
+}
+
+.timezone-field {
+  width: 100%;
+  max-width: 400px;
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  gap: 16px;
+  border-bottom: 1px solid #F1F5F9;
+  transition: background-color 0.15s ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #F8FAFC;
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .day-toggle {
+    min-width: 180px;
+
+    .day-name {
+      font-weight: 600 !important;
+      font-size: 14px;
+      color: var(--text-primary) !important;
+    }
+
+    ::ng-deep {
+      .mdc-switch__track {
+        border-radius: 10px;
+      }
+
+      .mdc-switch--selected .mdc-switch__track {
+        background-color: rgba(79, 70, 229, 0.3) !important;
+      }
+
+      .mdc-switch--selected .mdc-switch__handle {
+        background-color: var(--primary) !important;
+      }
+    }
+  }
+
+  .time-range {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .time-field {
+      width: 130px;
+
+      ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+      }
+    }
+
+    .time-separator {
+      color: var(--text-secondary) !important;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+
+  .closed-label {
+    color: var(--text-muted) !important;
+    font-size: 14px;
+    font-style: italic;
+    font-weight: 400;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+
+  button[color="primary"] {
+    background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+    color: #fff !important;
+    border-radius: var(--radius-md) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    transition: all 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4) !important;
+      transform: translateY(-1px);
+    }
+  }
+
+  button:not([color="primary"]) {
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+  }
+}
+
+@media (max-width: 768px) {
+  .business-hours-container {
+    padding: 16px;
+  }
+
+  .day-row {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .day-toggle {
+      min-width: auto;
+    }
+
+    .time-range {
+      padding-left: 48px;
+      flex-wrap: wrap;
+
+      .time-field {
+        width: 110px;
+      }
+    }
+  }
+}

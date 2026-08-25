@@ -1,0 +1,57 @@
+<div class="page-container">
+  <h2>Auto-Assignment Configuration</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <mat-card class="config-card">
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="toggle-row">
+          <mat-slide-toggle formControlName="isEnabled">Enable Auto-Assignment</mat-slide-toggle>
+        </div>
+
+        <p class="description">
+          When enabled, new conversations will be automatically assigned to available agents
+          based on the selected assignment mode.
+        </p>
+
+        <div class="form-fields">
+          <mat-form-field>
+            <mat-label>Assignment Mode</mat-label>
+            <mat-select formControlName="assignmentMode">
+              <mat-option value="round-robin">Round Robin</mat-option>
+              <mat-option value="least-busy">Least Busy</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Max Chats Per Agent</mat-label>
+            <input matInput type="number" formControlName="maxChatsPerAgent" min="0">
+            <mat-hint>0 = unlimited</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="mode-info">
+          <mat-card class="info-card">
+            <mat-icon>loop</mat-icon>
+            <div>
+              <strong>Round Robin</strong>
+              <p>Distributes conversations evenly across agents in order, cycling through all available agents.</p>
+            </div>
+          </mat-card>
+          <mat-card class="info-card">
+            <mat-icon>trending_down</mat-icon>
+            <div>
+              <strong>Least Busy</strong>
+              <p>Assigns to the agent with the fewest active conversations, balancing workload automatically.</p>
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit">Save Configuration</button>
+        </div>
+      </form>
+    </mat-card>
+  }
+</div>

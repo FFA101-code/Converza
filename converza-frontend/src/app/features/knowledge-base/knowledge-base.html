@@ -1,0 +1,155 @@
+<div class="page-container">
+  <h2>Knowledge Base</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <mat-tab-group>
+      <!-- Categories Tab -->
+      <mat-tab label="Categories">
+        <div class="tab-content">
+          <div class="toolbar">
+            <button mat-raised-button color="primary" (click)="openCatForm()">
+              <mat-icon>add</mat-icon> Add Category
+            </button>
+          </div>
+
+          @if (showCatForm()) {
+            <mat-card class="form-card">
+              <h3>{{ editingCatId() ? 'Edit' : 'New' }} Category</h3>
+              <form [formGroup]="catForm" (ngSubmit)="saveCat()" class="form-grid">
+                <mat-form-field>
+                  <mat-label>Name</mat-label>
+                  <input matInput formControlName="name">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Description</mat-label>
+                  <input matInput formControlName="description">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Icon</mat-label>
+                  <input matInput formControlName="icon" placeholder="e.g. book">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Sort Order</mat-label>
+                  <input matInput type="number" formControlName="sortOrder">
+                </mat-form-field>
+                <div class="form-actions">
+                  <button mat-raised-button color="primary" type="submit" [disabled]="catForm.invalid">Save</button>
+                  <button mat-button type="button" (click)="showCatForm.set(false)">Cancel</button>
+                </div>
+              </form>
+            </mat-card>
+          }
+
+          <table mat-table [dataSource]="categories()" class="full-width">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Name</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.icon) { <mat-icon class="cat-icon">{{ row.icon }}</mat-icon> }
+                {{ row.name }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="description">
+              <th mat-header-cell *matHeaderCellDef>Description</th>
+              <td mat-cell *matCellDef="let row">{{ row.description }}</td>
+            </ng-container>
+            <ng-container matColumnDef="articleCount">
+              <th mat-header-cell *matHeaderCellDef>Articles</th>
+              <td mat-cell *matCellDef="let row">{{ row.articleCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="sortOrder">
+              <th mat-header-cell *matHeaderCellDef>Order</th>
+              <td mat-cell *matCellDef="let row">{{ row.sortOrder }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let row">
+                <button mat-icon-button (click)="openCatForm(row)"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button color="warn" (click)="deleteCat(row.id)"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="catColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: catColumns;"></tr>
+          </table>
+          @if (!categories().length) { <p class="empty">No categories yet.</p> }
+        </div>
+      </mat-tab>
+
+      <!-- Articles Tab -->
+      <mat-tab label="Articles">
+        <div class="tab-content">
+          <div class="toolbar">
+            <button mat-raised-button color="primary" (click)="openArticleForm()">
+              <mat-icon>add</mat-icon> Add Article
+            </button>
+          </div>
+
+          @if (showArticleForm()) {
+            <mat-card class="form-card">
+              <h3>{{ editingArticleId() ? 'Edit' : 'New' }} Article</h3>
+              <form [formGroup]="articleForm" (ngSubmit)="saveArticle()" class="form-column">
+                <mat-form-field>
+                  <mat-label>Title</mat-label>
+                  <input matInput formControlName="title">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Category</mat-label>
+                  <mat-select formControlName="categoryId">
+                    @for (cat of categories(); track cat.id) {
+                      <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Content</mat-label>
+                  <textarea matInput formControlName="content" rows="8"></textarea>
+                </mat-form-field>
+                <mat-slide-toggle formControlName="isPublished">Published</mat-slide-toggle>
+                <div class="form-actions">
+                  <button mat-raised-button color="primary" type="submit" [disabled]="articleForm.invalid">Save</button>
+                  <button mat-button type="button" (click)="showArticleForm.set(false)">Cancel</button>
+                </div>
+              </form>
+            </mat-card>
+          }
+
+          <table mat-table [dataSource]="articles()" class="full-width">
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>Title</th>
+              <td mat-cell *matCellDef="let row">{{ row.title }}</td>
+            </ng-container>
+            <ng-container matColumnDef="categoryName">
+              <th mat-header-cell *matHeaderCellDef>Category</th>
+              <td mat-cell *matCellDef="let row">{{ row.categoryName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="isPublished">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row">
+                <span [class]="row.isPublished ? 'badge-green' : 'badge-gray'">{{ row.isPublished ? 'Published' : 'Draft' }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="viewCount">
+              <th mat-header-cell *matHeaderCellDef>Views</th>
+              <td mat-cell *matCellDef="let row">{{ row.viewCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="createdOn">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let row">{{ row.createdOn | date:'mediumDate' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let row">
+                <button mat-icon-button (click)="openArticleForm(row)"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button color="warn" (click)="deleteArticle(row.id)"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="articleColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: articleColumns;"></tr>
+          </table>
+          @if (!articles().length) { <p class="empty">No articles yet.</p> }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

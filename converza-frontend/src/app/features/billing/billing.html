@@ -1,0 +1,91 @@
+<div class="page-container">
+  <h2>Billing & Subscription</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    <!-- Current Plan + Usage -->
+    <div class="top-row">
+      @if (subscription(); as sub) {
+        <mat-card class="plan-card">
+          <h3>Current Plan</h3>
+          <div class="plan-name">{{ sub.planName }}</div>
+          <span [class]="'status-badge status-' + sub.status">{{ sub.status }}</span>
+          @if (sub.billingCycle) { <p>Billing: {{ sub.billingCycle }}</p> }
+          @if (sub.endDate) { <p>Renews: {{ sub.endDate | date:'mediumDate' }}</p> }
+          @if (sub.trialEndsOn) { <p>Trial ends: {{ sub.trialEndsOn | date:'mediumDate' }}</p> }
+          @if (sub.status === 'active' || sub.status === 'trial') {
+            <button mat-stroked-button color="warn" (click)="cancelSub()">Cancel Subscription</button>
+          }
+        </mat-card>
+      }
+
+      @if (usage(); as u) {
+        <mat-card class="usage-card">
+          <h3>Usage</h3>
+          <div class="usage-item">
+            <span>Agents: {{ u.currentAgents }} / {{ u.maxAgents }}</span>
+            <div class="progress-bar"><div class="progress-fill" [style.width.%]="agentPercent()"></div></div>
+          </div>
+          <div class="usage-item">
+            <span>Conversations: {{ u.currentMonthConversations }} / {{ u.maxConversationsPerMonth }}</span>
+            <div class="progress-bar"><div class="progress-fill" [style.width.%]="convPercent()"></div></div>
+          </div>
+          @if (u.availableFeatures.length) {
+            <div class="features">
+              <h4>Features</h4>
+              <mat-chip-set>
+                @for (f of u.availableFeatures; track f) {
+                  <mat-chip>{{ f }}</mat-chip>
+                }
+              </mat-chip-set>
+            </div>
+          }
+        </mat-card>
+      }
+    </div>
+
+    <!-- Available Plans -->
+    @if (plans().length) {
+      <h3>Available Plans</h3>
+      <div class="plans-grid">
+        @for (plan of plans(); track plan.id) {
+          <mat-card class="plan-item">
+            <h4>{{ plan.name }}</h4>
+            <p class="plan-desc">{{ plan.description }}</p>
+            <div class="plan-price">${{ plan.monthlyPrice }}<span>/mo</span></div>
+            <div class="plan-price-annual">${{ plan.annualPrice }}/yr</div>
+            <ul class="plan-features">
+              <li>{{ plan.maxAgents }} agents</li>
+              <li>{{ plan.maxConversationsPerMonth }} conv/mo</li>
+              @if (plan.hasFacebookIntegration) { <li>Facebook</li> }
+              @if (plan.hasWhatsAppIntegration) { <li>WhatsApp</li> }
+              @if (plan.hasCsat) { <li>CSAT</li> }
+              @if (plan.hasKnowledgeBase) { <li>Knowledge Base</li> }
+              @if (plan.hasSla) { <li>SLA</li> }
+              @if (plan.hasAnalytics) { <li>Analytics</li> }
+            </ul>
+            <div class="plan-actions">
+              <button mat-raised-button color="primary" (click)="subscribePlan(plan.id)">Subscribe</button>
+              <button mat-stroked-button (click)="startTrial(plan.id)">Start Trial</button>
+            </div>
+          </mat-card>
+        }
+      </div>
+    }
+
+    <!-- Billing History -->
+    <h3>Billing History</h3>
+    <table mat-table [dataSource]="history()" class="full-width">
+      <ng-container matColumnDef="invoiceNumber"><th mat-header-cell *matHeaderCellDef>Invoice</th><td mat-cell *matCellDef="let row">{{ row.invoiceNumber }}</td></ng-container>
+      <ng-container matColumnDef="description"><th mat-header-cell *matHeaderCellDef>Description</th><td mat-cell *matCellDef="let row">{{ row.description }}</td></ng-container>
+      <ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef>Amount</th><td mat-cell *matCellDef="let row">{{ row.currency }} {{ row.amount | number:'1.2-2' }}</td></ng-container>
+      <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let row"><span [class]="'status-badge status-' + row.status">{{ row.status }}</span></td></ng-container>
+      <ng-container matColumnDef="billingDate"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let row">{{ row.billingDate | date:'mediumDate' }}</td></ng-container>
+      <ng-container matColumnDef="paymentMethod"><th mat-header-cell *matHeaderCellDef>Method</th><td mat-cell *matCellDef="let row">{{ row.paymentMethod || '-' }}</td></ng-container>
+      <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: historyColumns;"></tr>
+    </table>
+    @if (!history().length) { <p class="empty">No billing history.</p> }
+  }
+</div>

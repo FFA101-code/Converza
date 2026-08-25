@@ -1,0 +1,230 @@
+// ============================================================
+// Users - Premium Modern SaaS Design
+// ============================================================
+
+:host {
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-light: #EEF2FF;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border: #E2E8F0;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  display: block;
+}
+
+.users-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    margin: 0;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.3px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: var(--radius-md) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    transition: all 0.2s ease;
+    padding: 6px 20px;
+
+    &:hover {
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4) !important;
+      transform: translateY(-1px);
+    }
+
+    mat-icon {
+      color: #fff !important;
+    }
+  }
+}
+
+.user-form-card {
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-md) !important;
+  background: #fff !important;
+
+  mat-card-content {
+    padding-top: 16px;
+  }
+}
+
+.user-form {
+  .form-row {
+    display: flex;
+    gap: 16px;
+
+    mat-form-field {
+      flex: 1;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+
+    button[color="primary"] {
+      background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+      color: #fff !important;
+      border-radius: var(--radius-md) !important;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+      transition: all 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4) !important;
+        transform: translateY(-1px);
+      }
+    }
+
+    button:not([color="primary"]) {
+      color: var(--text-secondary) !important;
+      font-weight: 500;
+    }
+  }
+}
+
+.filter-field {
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 16px;
+}
+
+.table-container {
+  background: #fff !important;
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden;
+}
+
+.users-table {
+  width: 100%;
+
+  ::ng-deep {
+    .mat-mdc-header-cell {
+      color: var(--text-secondary) !important;
+      font-weight: 600 !important;
+      font-size: 12px !important;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background-color: #F8FAFC !important;
+      border-bottom-color: var(--border) !important;
+    }
+
+    .mat-mdc-cell {
+      color: var(--text-primary) !important;
+      font-size: 14px;
+      border-bottom-color: #F1F5F9 !important;
+    }
+
+    .mat-mdc-row:hover {
+      background-color: #F8FAFC !important;
+    }
+  }
+}
+
+.role-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600 !important;
+  text-transform: capitalize;
+
+  &.role-admin {
+    background-color: var(--primary-light) !important;
+    color: var(--primary) !important;
+  }
+
+  &.role-agent {
+    background-color: #EFF6FF !important;
+    color: #2563EB !important;
+  }
+
+  &.role-supervisor {
+    background-color: #FFF7ED !important;
+    color: #EA580C !important;
+  }
+
+  &.role-manager {
+    background-color: #FEF2F2 !important;
+    color: #DC2626 !important;
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600 !important;
+  text-transform: capitalize;
+
+  &.active {
+    background-color: #ECFDF5 !important;
+    color: #059669 !important;
+  }
+
+  &.inactive {
+    background-color: #F1F5F9 !important;
+    color: #94A3B8 !important;
+  }
+}
+
+.no-data {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--text-muted) !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .users-container {
+    padding: 16px;
+  }
+
+  .user-form .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .filter-field {
+    max-width: 100%;
+  }
+}

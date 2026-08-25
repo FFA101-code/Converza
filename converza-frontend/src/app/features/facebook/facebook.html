@@ -1,0 +1,102 @@
+<div class="facebook-container">
+  <mat-toolbar class="page-header">
+    <h1>Facebook Pages</h1>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="connectFacebook()"
+      [disabled]="isConnecting()"
+    >
+      @if (isConnecting()) {
+        <mat-spinner diameter="20" />
+      } @else {
+        <mat-icon>facebook</mat-icon>
+      }
+      Connect Facebook
+    </button>
+  </mat-toolbar>
+
+  <!-- Info Card -->
+  <mat-card class="info-card">
+    <mat-card-content>
+      <div class="info-content">
+        <mat-icon class="info-icon">info</mat-icon>
+        <p>
+          Connect your Facebook pages to receive and respond to messages from Facebook Messenger.
+          You need to be an admin of the Facebook page to connect it.
+        </p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="40" />
+      <p>Loading pages...</p>
+    </div>
+  }
+
+  <!-- Pages Table -->
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" matSort class="pages-table">
+      <!-- Page Name Column -->
+      <ng-container matColumnDef="pageName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Page Name</th>
+        <td mat-cell *matCellDef="let page">
+          <div class="page-name">
+            <mat-icon>pages</mat-icon>
+            <span>{{ page.pageName }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Page ID Column -->
+      <ng-container matColumnDef="pageId">
+        <th mat-header-cell *matHeaderCellDef>Page ID</th>
+        <td mat-cell *matCellDef="let page">{{ page.pageId }}</td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Active</th>
+        <td mat-cell *matCellDef="let page">
+          <mat-slide-toggle
+            [checked]="page.isActive"
+            (change)="togglePageStatus(page)"
+            color="primary"
+          />
+        </td>
+      </ng-container>
+
+      <!-- Connected At Column -->
+      <ng-container matColumnDef="connectedAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Connected</th>
+        <td mat-cell *matCellDef="let page">{{ page.connectedAt | date: 'mediumDate' }}</td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let page">
+          <button mat-icon-button matTooltip="Disconnect" color="warn" (click)="deletePage(page)">
+            <mat-icon>link_off</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+          No Facebook pages connected. Click "Connect Facebook" to get started.
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [pageSizeOptions]="[10, 25, 50]"
+      showFirstLastButtons
+    />
+  </div>
+</div>

@@ -1,0 +1,15 @@
+.page-container { padding: 24px; }
+h2 { margin: 0 0 24px; font-weight: 500; }
+.loading { display: flex; justify-content: center; padding: 60px; }
+.tab-content { padding: 16px 0; }
+.toolbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.form-card { padding: 20px; margin-bottom: 16px; }
+.form-card h3 { margin: 0 0 16px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-column { display: flex; flex-direction: column; gap: 12px; }
+.form-actions { display: flex; gap: 8px; grid-column: 1 / -1; }
+.full-width { width: 100%; }
+.empty { text-align: center; color: #999; padding: 40px; }
+.cat-icon { font-size: 18px; width: 18px; height: 18px; vertical-align: middle; margin-right: 4px; }
+.badge-green { background: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+.badge-gray { background: #f5f5f5; color: #757575; padding: 2px 8px; border-radius: 12px; font-size: 12px; }

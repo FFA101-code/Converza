@@ -1,0 +1,24 @@
+@if (isLoggedIn$ | async) {
+  <mat-sidenav-container class="app-container">
+    <mat-sidenav
+      mode="side"
+      [opened]="true"
+      class="app-sidenav"
+      [style.width]="isSidenavExpanded() ? '260px' : '64px'"
+    >
+      <app-sidebar
+        [isExpanded]="isSidenavExpanded()"
+        (toggleSidenav)="toggleSidenav()"
+      />
+    </mat-sidenav>
+
+    <mat-sidenav-content class="app-content">
+      <app-header (menuToggle)="toggleSidenav()" />
+      <main class="main-content">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+} @else {
+  <router-outlet />
+}

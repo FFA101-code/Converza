@@ -1,0 +1,21 @@
+.page-container { padding: 24px; }
+h2 { margin: 0 0 24px; font-weight: 500; }
+h3 { margin: 0 0 16px; }
+.loading { display: flex; justify-content: center; padding: 60px; }
+.toolbar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.form-card { padding: 20px; margin-bottom: 24px; }
+.form-column { display: flex; flex-direction: column; gap: 12px; }
+.form-actions { display: flex; gap: 8px; }
+.color-picker label { font-size: 14px; color: #666; margin-bottom: 8px; display: block; }
+.color-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: border-color 0.2s; }
+.color-swatch:hover { border-color: #ccc; }
+.color-swatch.selected { border-color: #333; }
+.tags-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.tag-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.tag-color { width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; }
+.tag-info { flex: 1; display: flex; flex-direction: column; }
+.tag-name { font-weight: 500; font-size: 16px; }
+.tag-hex { font-size: 12px; color: #999; }
+.tag-actions { display: flex; }
+.empty { text-align: center; color: #999; padding: 40px; }

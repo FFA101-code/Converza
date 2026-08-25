@@ -1,0 +1,154 @@
+<div class="groups-container">
+  <mat-toolbar class="page-header">
+    <h1>Groups Management</h1>
+    <button mat-raised-button color="primary" (click)="showAddForm()">
+      <mat-icon>group_add</mat-icon>
+      Add Group
+    </button>
+  </mat-toolbar>
+
+  <!-- Group Form -->
+  @if (isFormVisible()) {
+    <mat-card class="group-form-card">
+      <mat-card-header>
+        <mat-card-title>{{ editingGroup() ? 'Edit Group' : 'Add New Group' }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="groupForm" (ngSubmit)="saveGroup()" class="group-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Group Name</mat-label>
+              <input matInput formControlName="name" placeholder="Enter group name" />
+              @if (groupForm.get('name')?.hasError('required') && groupForm.get('name')?.touched) {
+                <mat-error>Name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="active">Active</mat-option>
+                <mat-option value="inactive">Inactive</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" placeholder="Enter description" rows="3"></textarea>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+            <button mat-raised-button color="primary" type="submit">
+              {{ editingGroup() ? 'Update' : 'Save' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Filter -->
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Search groups</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Filter by name..." />
+  </mat-form-field>
+
+  <!-- Groups Table -->
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource" matSort class="groups-table">
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let group">{{ group.name }}</td>
+      </ng-container>
+
+      <!-- Description Column -->
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+        <td mat-cell *matCellDef="let group">{{ group.description }}</td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let group">
+          <span class="status-badge" [class.active]="group.status === 'active'" [class.inactive]="group.status === 'inactive'">
+            {{ group.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Members Column -->
+      <ng-container matColumnDef="members">
+        <th mat-header-cell *matHeaderCellDef>Members</th>
+        <td mat-cell *matCellDef="let group">
+          <button mat-button (click)="toggleMembers(group.uid)">
+            <mat-icon>people</mat-icon>
+            {{ group.members.length }} members
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let group">
+          <button mat-icon-button matTooltip="Edit" (click)="showEditForm(group)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Delete" color="warn" (click)="deleteGroup(group)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+          No groups found
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [pageSizeOptions]="[10, 25, 50]"
+      showFirstLastButtons
+    />
+  </div>
+
+  <!-- Expanded Members Panel -->
+  @if (expandedGroupUid()) {
+    @for (group of dataSource.data; track group.uid) {
+      @if (group.uid === expandedGroupUid()) {
+        <mat-card class="members-card">
+          <mat-card-header>
+            <mat-card-title>Members of "{{ group.name }}"</mat-card-title>
+            <button mat-icon-button (click)="toggleMembers(group.uid)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-card-header>
+          <mat-card-content>
+            @if (group.members.length > 0) {
+              <mat-list>
+                @for (member of group.members; track member.uid) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>person</mat-icon>
+                    <span matListItemTitle>{{ member.name }}</span>
+                    <span matListItemLine>{{ member.email }} - {{ member.role }}</span>
+                  </mat-list-item>
+                }
+              </mat-list>
+            } @else {
+              <p class="no-members">No members in this group</p>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-container {
+  height: 100vh;
+}
+
+.app-sidenav {
+  border-right: none !important;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+
+  ::ng-deep .mat-drawer-inner-container {
+    background-color: var(--sidebar-bg);
+    overflow-x: hidden;
+  }
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--content-bg);
+}
+
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

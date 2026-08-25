@@ -1,0 +1,32 @@
+<div class="chat-container">
+  <mat-sidenav-container class="chat-sidenav-container">
+    <mat-sidenav mode="side" opened class="conversation-panel">
+      <app-conversation-list
+        [conversations]="conversations()"
+        [selectedConversationUid]="selectedConversationUid()"
+        (conversationSelected)="onConversationSelected($event)"
+      />
+    </mat-sidenav>
+
+    <mat-sidenav-content class="chat-content">
+      @if (selectedConversation()) {
+        <app-chat-window
+          [conversationUid]="selectedConversationUid()!"
+          [messages]="currentMessages()"
+          [customerName]="selectedConversation()!.customerName"
+          [channel]="selectedConversation()!.channel"
+          (messageSent)="onSendMessage($event)"
+          (fileUploaded)="onFileUploaded($event)"
+        />
+      } @else {
+        <div class="no-conversation-selected">
+          <div class="placeholder-content">
+            <mat-icon class="placeholder-icon">chat</mat-icon>
+            <h2>Select a conversation</h2>
+            <p>Choose a conversation from the list to start chatting</p>
+          </div>
+        </div>
+      }
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

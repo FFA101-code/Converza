@@ -1,0 +1,64 @@
+<div class="conversation-list-container">
+  <div class="search-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        placeholder="Search conversations..."
+        [value]="searchQuery()"
+        (input)="onSearchChange($any($event.target).value)"
+      />
+    </mat-form-field>
+  </div>
+
+  <mat-tab-group
+    class="status-tabs"
+    [selectedIndex]="activeTabIndex()"
+    (selectedIndexChange)="onTabChange($event)"
+  >
+    @for (filter of statusFilters; track filter.value) {
+      <mat-tab [label]="filter.label" />
+    }
+  </mat-tab-group>
+
+  <div class="conversations-scroll">
+    <mat-nav-list>
+      @for (conversation of filteredConversations(); track conversation.uid) {
+        <mat-list-item
+          class="conversation-item"
+          [class.selected]="conversation.uid === selectedConversationUid()"
+          (click)="selectConversation(conversation.uid)"
+        >
+          <div class="conversation-row">
+            <div class="avatar">
+              <mat-icon>{{ getChannelIcon(conversation.channel) }}</mat-icon>
+            </div>
+            <div class="conversation-details">
+              <div class="conversation-header">
+                <span class="customer-name">{{ conversation.customerName }}</span>
+                <span class="timestamp">{{ getTimeLabel(conversation.lastMessageTime) }}</span>
+              </div>
+              <div class="conversation-preview">
+                <span class="last-message">{{ conversation.lastMessage }}</span>
+                @if (conversation.unreadCount > 0) {
+                  <span
+                    class="unread-badge"
+                    [matBadge]="conversation.unreadCount"
+                    matBadgeColor="primary"
+                    matBadgeSize="small"
+                    matBadgeOverlap="false"
+                  ></span>
+                }
+              </div>
+            </div>
+          </div>
+        </mat-list-item>
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>No conversations found</p>
+        </div>
+      }
+    </mat-nav-list>
+  </div>
+</div>

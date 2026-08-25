@@ -1,0 +1,58 @@
+<div class="sidebar" [class.collapsed]="!isExpanded()">
+  <div class="sidebar-header">
+    @if (isExpanded()) {
+      <div class="brand">
+        <mat-icon class="brand-icon">chat</mat-icon>
+        <span class="brand-text">Converza</span>
+      </div>
+    } @else {
+      <mat-icon class="brand-icon centered">chat</mat-icon>
+    }
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <mat-nav-list class="nav-list">
+    @for (item of navItems; track item.route) {
+      <a
+        mat-list-item
+        [routerLink]="item.route"
+        routerLinkActive="active-link"
+        [matTooltip]="!isExpanded() ? item.label : ''"
+        matTooltipPosition="right"
+        class="nav-item"
+      >
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        @if (isExpanded()) {
+          <span matListItemTitle>{{ item.label }}</span>
+        }
+      </a>
+    }
+  </mat-nav-list>
+
+  <div class="sidebar-footer">
+    <mat-divider></mat-divider>
+    @if (currentUser$ | async; as currentUser) {
+      <div class="user-section" [class.collapsed]="!isExpanded()">
+        <div class="user-avatar">
+          {{ currentUser.fullName?.charAt(0) || 'U' }}
+        </div>
+        @if (isExpanded()) {
+          <div class="user-info">
+            <span class="user-name">{{ currentUser.fullName }}</span>
+            <span class="user-role">{{ currentUser.agentRolePermissions?.roleName || 'Agent' }}</span>
+          </div>
+        }
+      </div>
+    }
+    <button
+      mat-icon-button
+      (click)="onLogout()"
+      class="logout-button"
+      [matTooltip]="'Logout'"
+      matTooltipPosition="right"
+    >
+      <mat-icon>logout</mat-icon>
+    </button>
+  </div>
+</div>

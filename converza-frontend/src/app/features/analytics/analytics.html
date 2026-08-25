@@ -1,0 +1,109 @@
+<div class="page-container">
+  <h2>Analytics Dashboard</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    @if (summary(); as s) {
+      <!-- Stat Cards -->
+      <div class="stat-cards">
+        <mat-card class="stat-card">
+          <mat-icon>forum</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.totalConversations }}</span>
+            <span class="stat-label">Total Conversations</span>
+          </div>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-icon>chat_bubble</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.activeConversations }}</span>
+            <span class="stat-label">Active</span>
+          </div>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-icon>check_circle</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.resolvedConversations }}</span>
+            <span class="stat-label">Resolved</span>
+          </div>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-icon>star</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.avgCsat | number:'1.1-1' }}</span>
+            <span class="stat-label">Avg CSAT</span>
+          </div>
+        </mat-card>
+      </div>
+
+      <mat-tab-group>
+        <!-- 30-Day Trend -->
+        <mat-tab label="30-Day Trend">
+          <div class="section">
+            <div class="trend-chart">
+              @for (day of s.last30DaysTrend; track day.date) {
+                <div class="trend-bar">
+                  <div class="bar new" [style.height.px]="day.newConversations * 3 + 2" [title]="'New: ' + day.newConversations"></div>
+                  <div class="bar resolved" [style.height.px]="day.resolvedConversations * 3 + 2" [title]="'Resolved: ' + day.resolvedConversations"></div>
+                  <span class="day-label">{{ day.date | date:'d' }}</span>
+                </div>
+              }
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot new"></span> New</span>
+              <span class="legend-item"><span class="dot resolved"></span> Resolved</span>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Agent Performance -->
+        <mat-tab label="Agent Performance">
+          <div class="section">
+            <table mat-table [dataSource]="agents()" class="full-width">
+              <ng-container matColumnDef="agentName">
+                <th mat-header-cell *matHeaderCellDef>Agent</th>
+                <td mat-cell *matCellDef="let row">{{ row.agentName }}</td>
+              </ng-container>
+              <ng-container matColumnDef="assignedConversations">
+                <th mat-header-cell *matHeaderCellDef>Assigned</th>
+                <td mat-cell *matCellDef="let row">{{ row.assignedConversations }}</td>
+              </ng-container>
+              <ng-container matColumnDef="resolvedConversations">
+                <th mat-header-cell *matHeaderCellDef>Resolved</th>
+                <td mat-cell *matCellDef="let row">{{ row.resolvedConversations }}</td>
+              </ng-container>
+              <ng-container matColumnDef="avgFirstResponseMinutes">
+                <th mat-header-cell *matHeaderCellDef>Avg Response (min)</th>
+                <td mat-cell *matCellDef="let row">{{ row.avgFirstResponseMinutes | number:'1.0-0' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="csatAverage">
+                <th mat-header-cell *matHeaderCellDef>CSAT</th>
+                <td mat-cell *matCellDef="let row">{{ row.csatAverage | number:'1.1-1' }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="agentColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: agentColumns;"></tr>
+            </table>
+            @if (!agents().length) {
+              <p class="empty">No agent data available yet.</p>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- Peak Hours -->
+        <mat-tab label="Peak Hours">
+          <div class="section">
+            <div class="peak-grid">
+              @for (h of peakHours(); track h.hour) {
+                <div class="hour-cell" [style.background-color]="'rgba(63,81,181,' + (h.count / getMaxHourCount()) * 0.8 + 0.1 + ')'">
+                  <span class="hour-label">{{ h.hour }}:00</span>
+                  <span class="hour-count">{{ h.count }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    }
+  }
+</div>

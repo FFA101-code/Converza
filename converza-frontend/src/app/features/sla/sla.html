@@ -1,0 +1,70 @@
+<div class="page-container">
+  <h2>SLA Management</h2>
+
+  @if (isLoading()) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else {
+    @if (summary(); as s) {
+      <div class="stat-cards">
+        <mat-card class="stat-card"><mat-icon>forum</mat-icon><div class="stat-info"><span class="stat-value">{{ s.totalConversations }}</span><span class="stat-label">Total Conversations</span></div></mat-card>
+        <mat-card class="stat-card"><mat-icon>check_circle</mat-icon><div class="stat-info"><span class="stat-value">{{ s.withinSla }}</span><span class="stat-label">Within SLA</span></div></mat-card>
+        <mat-card class="stat-card"><mat-icon>warning</mat-icon><div class="stat-info"><span class="stat-value">{{ s.breached }}</span><span class="stat-label">Breached</span></div></mat-card>
+        <mat-card class="stat-card"><mat-icon>speed</mat-icon><div class="stat-info"><span class="stat-value">{{ s.compliancePercentage }}%</span><span class="stat-label">Compliance</span></div></mat-card>
+      </div>
+    }
+
+    <mat-tab-group>
+      <mat-tab label="Policies">
+        <div class="tab-content">
+          <div class="toolbar">
+            <button mat-raised-button color="primary" (click)="openForm()"><mat-icon>add</mat-icon> Add Policy</button>
+          </div>
+          @if (showForm()) {
+            <mat-card class="form-card">
+              <h3>{{ editingId() ? 'Edit' : 'New' }} Policy</h3>
+              <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+                <mat-form-field><mat-label>Name</mat-label><input matInput formControlName="name"></mat-form-field>
+                <mat-form-field><mat-label>First Response (min)</mat-label><input matInput type="number" formControlName="firstResponseMinutes"></mat-form-field>
+                <mat-form-field><mat-label>Resolution (min)</mat-label><input matInput type="number" formControlName="resolutionMinutes"></mat-form-field>
+                <div class="toggles">
+                  <mat-slide-toggle formControlName="escalateOnBreach">Escalate on Breach</mat-slide-toggle>
+                  <mat-slide-toggle formControlName="isActive">Active</mat-slide-toggle>
+                </div>
+                <div class="form-actions">
+                  <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">Save</button>
+                  <button mat-button type="button" (click)="showForm.set(false)">Cancel</button>
+                </div>
+              </form>
+            </mat-card>
+          }
+          <table mat-table [dataSource]="policies()" class="full-width">
+            <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Name</th><td mat-cell *matCellDef="let row">{{ row.name }}</td></ng-container>
+            <ng-container matColumnDef="firstResponseMinutes"><th mat-header-cell *matHeaderCellDef>Response (min)</th><td mat-cell *matCellDef="let row">{{ row.firstResponseMinutes }}</td></ng-container>
+            <ng-container matColumnDef="resolutionMinutes"><th mat-header-cell *matHeaderCellDef>Resolution (min)</th><td mat-cell *matCellDef="let row">{{ row.resolutionMinutes }}</td></ng-container>
+            <ng-container matColumnDef="escalateOnBreach"><th mat-header-cell *matHeaderCellDef>Escalate</th><td mat-cell *matCellDef="let row">{{ row.escalateOnBreach ? 'Yes' : 'No' }}</td></ng-container>
+            <ng-container matColumnDef="isActive"><th mat-header-cell *matHeaderCellDef>Active</th><td mat-cell *matCellDef="let row"><span [class]="row.isActive ? 'badge-green' : 'badge-gray'">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td></ng-container>
+            <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let row"><button mat-icon-button (click)="openForm(row)"><mat-icon>edit</mat-icon></button><button mat-icon-button color="warn" (click)="deletePolicy(row.id)"><mat-icon>delete</mat-icon></button></td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="policyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: policyColumns;"></tr>
+          </table>
+          @if (!policies().length) { <p class="empty">No SLA policies defined yet.</p> }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Breach Log">
+        <div class="tab-content">
+          <table mat-table [dataSource]="breaches()" class="full-width">
+            <ng-container matColumnDef="conversationId"><th mat-header-cell *matHeaderCellDef>Conversation</th><td mat-cell *matCellDef="let row">{{ row.conversationUid || row.conversationId }}</td></ng-container>
+            <ng-container matColumnDef="policyName"><th mat-header-cell *matHeaderCellDef>Policy</th><td mat-cell *matCellDef="let row">{{ row.policyName }}</td></ng-container>
+            <ng-container matColumnDef="breachType"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let row">{{ row.breachType }}</td></ng-container>
+            <ng-container matColumnDef="breachedOn"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let row">{{ row.breachedOn | date:'medium' }}</td></ng-container>
+            <ng-container matColumnDef="isEscalated"><th mat-header-cell *matHeaderCellDef>Escalated</th><td mat-cell *matCellDef="let row">{{ row.isEscalated ? 'Yes' : 'No' }}</td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="breachColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: breachColumns;"></tr>
+          </table>
+          @if (!breaches().length) { <p class="empty">No SLA breaches recorded.</p> }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

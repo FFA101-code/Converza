@@ -1,0 +1,7 @@
+.page-container { padding: 24px; }
+h2 { margin: 0 0 24px; font-weight: 500; }
+.loading { display: flex; justify-content: center; padding: 60px; }
+.search-card { display: flex; align-items: center; gap: 16px; padding: 16px; margin-bottom: 24px; }
+.search-card mat-form-field { width: 300px; }
+.full-width { width: 100%; }
+.empty { text-align: center; color: #999; padding: 40px; }

@@ -1,0 +1,32 @@
+.page-container { padding: 24px; }
+h2 { margin: 0 0 24px; font-weight: 500; }
+h3 { margin: 24px 0 16px; font-weight: 500; }
+.loading { display: flex; justify-content: center; padding: 60px; }
+.top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.plan-card, .usage-card { padding: 24px; }
+.plan-card h3, .usage-card h3 { margin: 0 0 12px; }
+.plan-name { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+.status-badge { padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+.status-active, .status-paid { background: #e8f5e9; color: #2e7d32; }
+.status-trial { background: #e3f2fd; color: #1565c0; }
+.status-cancelled { background: #fbe9e7; color: #c62828; }
+.status-no_subscription { background: #f5f5f5; color: #757575; }
+.usage-item { margin: 12px 0; }
+.usage-item span { font-size: 14px; color: #333; }
+.progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: #3f51b5; border-radius: 4px; transition: width 0.3s; }
+.features { margin-top: 16px; }
+.features h4 { margin: 0 0 8px; font-size: 14px; }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.plan-item { padding: 24px; text-align: center; }
+.plan-item h4 { margin: 0 0 8px; font-size: 20px; }
+.plan-desc { color: #666; font-size: 13px; }
+.plan-price { font-size: 32px; font-weight: 700; color: #3f51b5; }
+.plan-price span { font-size: 14px; font-weight: 400; color: #666; }
+.plan-price-annual { font-size: 14px; color: #999; margin-bottom: 12px; }
+.plan-features { list-style: none; padding: 0; text-align: left; }
+.plan-features li { padding: 4px 0; font-size: 13px; }
+.plan-features li::before { content: '\2713 '; color: #4caf50; font-weight: bold; }
+.plan-actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+.full-width { width: 100%; }
+.empty { text-align: center; color: #999; padding: 40px; }
