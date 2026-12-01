@@ -58,6 +58,7 @@ tenant's events.
 | `DataAccessLayer/` | EF Core models, DbContext, migrations, repositories |
 | `ViewModels/` | Request and response models |
 | `HubService/` | Hub service project |
+| `Converza.Tests/` | xUnit tests: tenant isolation, tenant resolution, auto-assignment |
 | `converza-frontend/` | The Angular dashboard |
 | `PROJECT_DOCUMENTATION.md` | Full documentation: database schema, API reference, SignalR events, phases |
 
@@ -92,6 +93,22 @@ Settings are in `Converza/appsettings.json`. The values in this repo are local d
 placeholders. Before deploying, set your own JWT secret and database connection string, and add
 credentials for the services you use (SMTP, AWS S3, Facebook, WhatsApp, Firebase). Keep real
 credentials out of source control.
+
+## Tests
+
+```bash
+dotnet test Converza.Tests
+```
+
+24 xUnit tests run against the EF Core in-memory provider, no database needed:
+
+- **Tenant isolation:** the EF Core global query filters keep every organization's conversations, customers and agents invisible to other organizations, including lookups by id.
+- **Tenant resolution:** the organization is read from the `OrganizationId` JWT claim; missing or malformed claims fall back to "no tenant".
+- **Auto-assignment:** least-busy online agent wins, resolved chats don't count, offline agents and agents at their chat limit are skipped, group routing, and a chat is never assigned to an agent of another organization.
+
+The last test found a real bug: the chat widget and webhooks run without a logged-in user, so the
+tenant filter was off and auto-assignment could pick an idle agent from a different company. The
+service now filters by organization explicitly.
 
 ## Roadmap
 

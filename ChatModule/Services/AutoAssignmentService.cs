@@ -33,19 +33,23 @@ namespace ChatModule.Services
             if (groupId.HasValue && groupId > 0)
             {
                 var group = await _context.Usergroups
-                    .Where(x => x.Usergroupid == groupId.Value)
+                    .Where(x => x.Usergroupid == groupId.Value && x.Organizationid == orgId)
                     .FirstOrDefaultAsync();
 
                 if (group != null && !group.AutoAssignEnabled) return 0;
             }
 
-            // Get list of candidate agents
+            // Get list of candidate agents. Always filter by orgId explicitly: this also runs for the
+            // chat widget and webhooks, where nobody is logged in and the tenant query filter is off.
             List<long> candidateAgentIds;
             if (groupId.HasValue && groupId > 0)
             {
-                // Get agents in this group
-                candidateAgentIds = await _context.Usergroupmappings
+                // Get active agents in this group
+                var groupMemberIds = _context.Usergroupmappings
                     .Where(x => x.Usergroupid == groupId.Value)
+                    .Select(x => x.Userid);
+                candidateAgentIds = await _context.Usermasters
+                    .Where(x => x.Organizationid == orgId && x.Isactive == true && groupMemberIds.Contains(x.Userid))
                     .Select(x => x.Userid)
                     .ToListAsync();
             }
@@ -53,7 +57,7 @@ namespace ChatModule.Services
             {
                 // Get all active agents in the org
                 candidateAgentIds = await _context.Usermasters
-                    .Where(x => x.Isactive == true)
+                    .Where(x => x.Organizationid == orgId && x.Isactive == true)
                     .Select(x => x.Userid)
                     .ToListAsync();
             }
